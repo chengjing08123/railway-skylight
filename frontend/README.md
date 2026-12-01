@@ -1,6 +1,6 @@
 # 前端
 
-单文件前端（`index.html`，内含 CSS/JS），三个页面（hash 路由）：冲突清单 `#list`、时长甘特 `#gantt`、人工确认 `#confirm`。
+单文件前端（`index.html`，内含 CSS/JS），四个页面（hash 路由）：智能问询 `#chat`、冲突清单 `#list`、时长甘特 `#gantt`、人工确认 `#confirm`。
 
 ## 文件
 
@@ -23,3 +23,13 @@
 | `/api/conflicts` | 冲突列表（默认页面）|
 | `/api/tasks` | 作业任务（甘特）|
 | `/api/windows` | 天窗（甘特）|
+| `/api/agent/chat` | 自然语言定位天窗并生成编制预审结果 |
+
+## 对话入口
+
+- 默认入口为 `#chat`，也可以用 `#list`、`#gantt`、`#confirm` 直达原有页面。
+- 真实请求使用 `POST /api/agent/chat`，请求体为 `{ "text": "..." }`。
+- 候选天窗选择会追加 `windowId` 后重新请求。
+- 可用 `?chatApi=/path` 覆盖接口。
+- 可用 `?chatApi=mock` 或 `?chatMock=1` 强制显示内置演示结果。
+- 后端接口暂未就绪时会展示演示结果和原因，不影响其余页面。
