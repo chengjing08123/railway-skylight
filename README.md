@@ -13,7 +13,7 @@
 |---|---|
 | `agentarts/` | **智能体**：三个运行时（核查 / 编排 / 仲裁）、六个 mode、对话入口、条文库、部署手册 |
 | `backend/` | **后端**：Spring Boot（`/api/conflicts`、`/api/agent/check`、`/api/agent/explain`） |
-| `frontend/` | **前端**：单文件 `index.html`，三页（冲突清单 / 时长甘特 / 人工确认台）+ AI 核查说明面板 |
+| `frontend/` | **前端**：单文件 `index.html`，四页（智能问询 `#chat` / 冲突清单 / 时长甘特 / 人工确认台，默认 `#chat`）+ AI 核查说明面板 |
 
 ---
 
@@ -57,7 +57,7 @@ python demo_chat_host.py "核查 9 月 23 号 07:30 那个天窗"   # 一句话�
 ```
 agentarts/            智能体源码、条文库、部署手册、设计文档
 backend/              Spring Boot（skylight-common + skylight-server）
-frontend/             index.html（单文件三页）
+frontend/             index.html（单文件四页，默认 #chat）
 .gitignore            排除密钥、构建产物与真实评测数据
 ```
 
