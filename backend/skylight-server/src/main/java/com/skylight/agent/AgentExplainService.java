@@ -74,9 +74,9 @@ public class AgentExplainService {
         long t0 = System.currentTimeMillis();
 
         String python = env.getProperty("skylight.agent.python",
-                "C:\\Users\\21264\\AppData\\Local\\Programs\\Python\\Python314\\python.exe");
+                "python");
         String script = env.getProperty("skylight.agent.bridge",
-                "C:\\Users\\21264\\ds harness work\\work\\contest-entry\\agentarts\\explain_bridge.py");
+                "agentarts/explain_bridge.py");
 
         Long windowId = req == null ? null : req.windowId();
         List<Integer> focusSerials = parseSerials(req == null ? null : req.involved());
