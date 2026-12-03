@@ -21,7 +21,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = Path(__file__).resolve().parent
 CLI = Path(os.environ["LOCALAPPDATA"]) / "Programs/Python/Python314/Scripts/agentarts.exe"
-DATA = Path(r"C:\Users\21264\ds harness work\work\tools\data")
+# 数据目录：默认取仓库同级的 tools/data，可用环境变量 SKYLIGHT_DATA_DIR 覆盖
+DATA_DIR = Path(os.getenv("SKYLIGHT_DATA_DIR", Path(__file__).resolve().parents[2] / "tools" / "data"))
+DATA = DATA_DIR
 TASKS_CSV = DATA / "tasks_0923.csv"
 GOLD_CSV = DATA / "gold_0923.csv"
 CRED = Path(r"D:\下载\credentials.csv")

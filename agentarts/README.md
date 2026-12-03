@@ -29,7 +29,7 @@
 ## 二、先在本地验证（不用装任何东西）
 
 ```powershell
-cd "C:\Users\21264\ds harness work\work\contest-entry\agentarts"
+cd agentarts
 python verify_rules.py     # 期望：PASS，10 对全中，严重 6 / 一般 4
 python local_test.py       # 打印一份完整的核查说明
 ```

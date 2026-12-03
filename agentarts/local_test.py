@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import os
 import sys
 from pathlib import Path
 
@@ -15,7 +16,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import agent_core  # noqa: E402
 
-DATA = Path(r"C:\Users\21264\ds harness work\work\tools\data")
+# 数据目录：默认取仓库同级的 tools/data，可用环境变量 SKYLIGHT_DATA_DIR 覆盖
+DATA_DIR = Path(os.getenv("SKYLIGHT_DATA_DIR", Path(__file__).resolve().parents[2] / "tools" / "data"))
+DATA = DATA_DIR
 
 
 def load_tasks() -> list[dict]:
