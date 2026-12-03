@@ -637,6 +637,114 @@
       font-weight: 700;
     }
 
+    /* ===== AI 核查说明 =====
+       产品里唯一调用大模型的地方，视觉上要和「规则判定」明确区分开：
+       判定用中性色块，AI 生成用品牌色描边，并且永远带一行来源说明。 */
+    .ai-trigger {
+      padding: 5px 10px;
+      border: 1px solid var(--brand);
+      border-radius: 999px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .ai-trigger:hover:not(:disabled) {
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .ai-trigger:disabled {
+      cursor: progress;
+      opacity: 0.62;
+    }
+
+    .ai-panel {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid rgb(23 63 95 / 20%);
+      border-left: 3px solid var(--brand);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgb(23 63 95 / 4%), rgb(23 63 95 / 1.5%));
+    }
+
+    .ai-panel[data-state="loading"] {
+      border-color: var(--line);
+      border-left-color: var(--line-strong);
+    }
+
+    .ai-panel[data-state="error"] {
+      border-color: rgb(200 56 50 / 28%);
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .ai-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ai-badge {
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--brand);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .ai-badge[data-source="local"] {
+      background: var(--caution);
+    }
+
+    .ai-meta {
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .ai-text {
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .ai-foot {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .ai-note {
+      margin-top: 8px;
+      color: var(--caution);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .ai-loading {
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .ai-error {
+      color: #922b26;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
     .local-status[data-status="handled"] {
       color: var(--success);
     }
@@ -748,6 +856,8 @@
       display: flex;
       flex: 0 0 auto;
       align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 9px;
     }
 
@@ -1109,13 +1219,13 @@
     }
 
     .confirm-card[data-status="handled"] {
-      border-color: #b8dcc8;
-      background: #fbfefc;
+      border-color:  #3bd982;
+      background: #e7fbed;
     }
 
     .confirm-card[data-status="ignored"] {
       border-style: dashed;
-      background: #fafafa;
+      background: #f5f5f5;
     }
 
     .confirm-card.is-targeted {
@@ -1123,7 +1233,7 @@
       box-shadow:
         0 0 0 4px var(--warning-soft),
         0 16px 38px rgb(24 32 42 / 12%);
-      animation: target-pulse 1.4s ease;
+      animation: target-pulse 1.4 ease;
     }
 
     @keyframes target-pulse {
@@ -1444,6 +1554,366 @@
       margin: 0;
     }
 
+    /* 对话入口：左侧显示示例与手动兜底，右侧承载消息和结构化结果。 */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .chat-sidebar,
+    .chat-room {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .chat-sidebar {
+      position: sticky;
+      top: 104px;
+      display: grid;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .chat-sidebar-title {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .chat-sidebar-copy {
+      margin: 8px 0 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .chat-examples {
+      display: grid;
+      gap: 8px;
+    }
+
+    .chat-example {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--surface-muted);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .chat-example:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .chat-manual {
+      display: grid;
+      gap: 9px;
+      padding-top: 18px;
+      border-top: 1px solid #edf0f3;
+    }
+
+    .chat-manual label {
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .chat-manual select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--surface);
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .chat-room {
+      overflow: hidden;
+    }
+
+    .chat-room-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+
+    .chat-room-title {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .chat-room-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .chat-room-status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      content: "";
+    }
+
+    .chat-stream {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      min-height: 500px;
+      max-height: 620px;
+      overflow-y: auto;
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgb(23 63 95 / 3%), transparent 220px),
+        var(--surface);
+    }
+
+    .chat-turn {
+      display: grid;
+      gap: 6px;
+      max-width: 84%;
+    }
+
+    .chat-turn[data-role="user"] {
+      justify-self: end;
+    }
+
+    .chat-turn[data-role="assistant"] {
+      justify-self: start;
+    }
+
+    .chat-speaker {
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .chat-turn[data-role="user"] .chat-speaker {
+      text-align: right;
+    }
+
+    .chat-bubble {
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 3px 13px 13px 13px;
+      color: var(--ink);
+      background: var(--surface-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .chat-turn[data-role="user"] .chat-bubble {
+      border-color: var(--brand);
+      border-radius: 13px 3px 13px 13px;
+      color: white;
+      background: var(--brand);
+    }
+
+    .chat-result {
+      display: grid;
+      gap: 14px;
+    }
+
+    .chat-result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chat-result-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .chat-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .chat-plan {
+      --plan-color: var(--brand);
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--plan-color);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .chat-plan.is-recommended {
+      box-shadow: 0 0 0 2px var(--success-soft);
+    }
+
+    .chat-plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chat-plan-name {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .chat-plan-id {
+      display: inline-grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 7px;
+      color: white;
+      background: var(--plan-color);
+      font-family: "Bahnschrift", "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chat-plan-numbers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chat-plan-number {
+      padding: 8px;
+      border-radius: 7px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-size: 10px;
+    }
+
+    .chat-plan-number strong {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .chat-plan-copy {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .chat-verdict {
+      padding: 13px 14px;
+      border: 1px solid #c8dfd2;
+      border-radius: 10px;
+      background: var(--success-soft);
+      color: #245c41;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .chat-candidates {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chat-candidate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--surface);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .chat-candidate:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .chat-candidate span:last-child {
+      color: var(--brand);
+      font-weight: 800;
+    }
+
+    .chat-message-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .chat-loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .chat-loading::before {
+      width: 13px;
+      height: 13px;
+      border: 2px solid #d5dce3;
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      content: "";
+      animation: spin 750ms linear infinite;
+    }
+
+    .chat-composer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .chat-composer input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .chat-composer input:focus {
+      outline: 3px solid rgb(23 105 170 / 18%);
+      border-color: var(--brand);
+    }
+
     /* 中等屏幕：导航换行，指标改为两列，确认台侧栏下移。 */
     @media (max-width: 1060px) {
       .app-header {
@@ -1467,6 +1937,14 @@
 
       .confirm-layout {
         grid-template-columns: 1fr;
+      }
+
+      .chat-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-sidebar {
+        position: static;
       }
 
       .decision-panel {
@@ -1543,6 +2021,23 @@
         grid-template-columns: 1fr;
       }
 
+      .chat-stream {
+        min-height: 430px;
+        padding: 16px;
+      }
+
+      .chat-turn {
+        max-width: 96%;
+      }
+
+      .chat-plan-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-composer {
+        grid-template-columns: 1fr;
+      }
+
       .confirm-actions {
         justify-content: flex-start;
         max-width: none;
@@ -1577,7 +2072,7 @@
   </style>
 </head>
 <body>
-  <!-- 应用顶栏：品牌信息、三个页面的 hash 导航和当前数据源状态。 -->
+  <!-- 应用顶栏：品牌信息、四个页面的 hash 导航和当前数据源状态。 -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
@@ -1593,8 +2088,9 @@
       </div>
     </div>
 
-    <!-- 三个主页面使用 hash 路由，可分别通过 #list、#gantt、#confirm 直接打开。 -->
+    <!-- 页面使用 hash 路由，可分别通过 #chat、#list、#gantt、#confirm 直接打开。 -->
     <nav class="primary-nav" aria-label="主要页面">
+      <a class="nav-link" href="#chat" data-route="chat">智能问询</a>
       <a class="nav-link" href="#list" data-route="list">冲突清单</a>
       <a class="nav-link" href="#gantt" data-route="gantt">时长甘特</a>
       <a class="nav-link" href="#confirm" data-route="confirm">人工确认</a>
@@ -1608,8 +2104,79 @@
     </div>
   </header>
 
-  <!-- 主工作区：三个 section 共用状态和规则目录，路由层一次只显示其中一个。 -->
+  <!-- 主工作区：四个 section 共用状态和规则目录，路由层一次只显示其中一个。 -->
   <main class="workspace">
+    <!-- 页面零：自然语言入口。前端只发送原文，意图解析和工具执行由后端完成。 -->
+    <section class="view" id="view-chat" data-view="chat" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">AGENT CHAT</p>
+          <h2 class="page-title">对话核查</h2>
+          <p class="page-description">
+            用一句话定位天窗并启动编制预审。前端只负责发送问题与展示结构化结果，冲突判定仍由确定性规则内核完成。
+          </p>
+        </div>
+      </div>
+
+      <div class="chat-layout">
+        <aside class="chat-sidebar">
+          <div>
+            <h3 class="chat-sidebar-title">可以直接这样问</h3>
+            <p class="chat-sidebar-copy">
+              日期和时段越明确，定位越准确。若同一天有多个天窗，系统会让你选择。
+            </p>
+          </div>
+
+          <div class="chat-examples" id="chatExamples">
+            <button class="chat-example" type="button" data-chat-example="核查 9 月 23 号 07:30 那个天窗">核查 9 月 23 号 07:30 那个天窗</button>
+            <button class="chat-example" type="button" data-chat-example="核查 9 月 23 号那个天窗">核查 9 月 23 号那个天窗</button>
+            <button class="chat-example" type="button" data-chat-example="查看最近的安全风险">查看最近的安全风险</button>
+          </div>
+
+          <div class="chat-manual">
+            <label for="chatWindowSelect">手动选择天窗</label>
+            <select id="chatWindowSelect"></select>
+            <button class="button button-small" id="chatManualButton" type="button">
+              使用所选天窗
+            </button>
+            <button class="button button-small" id="chatResetButton" type="button">
+              清空对话
+            </button>
+          </div>
+
+          <div>
+            <h3 class="chat-sidebar-title">执行边界</h3>
+            <p class="chat-sidebar-copy">
+              模型只理解问题和组织说明。天窗查询由后端执行，冲突数量来自判定内核，最终方案由人工确认。
+            </p>
+          </div>
+        </aside>
+
+        <section class="chat-room" aria-label="智能体对话">
+          <header class="chat-room-head">
+            <h3 class="chat-room-title">铁路天窗协同助手</h3>
+            <span class="chat-room-status" id="chatRoomStatus">等待提问</span>
+          </header>
+
+          <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+
+          <form class="chat-composer" id="chatForm">
+            <input
+              id="chatInput"
+              type="text"
+              maxlength="500"
+              autocomplete="off"
+              placeholder="例如：核查 9 月 23 号 07:30 那个天窗"
+              aria-label="输入天窗核查问题"
+            >
+            <button class="button button-primary" id="chatSendButton" type="submit">
+              发送
+            </button>
+          </form>
+        </section>
+      </div>
+    </section>
+
     <!-- 页面一：冲突清单，包含规则筛选、统计指标、分组冲突卡片。 -->
     <section class="view" id="view-list" data-view="list" hidden>
       <div class="page-heading">
@@ -1868,6 +2435,13 @@
      */
     const TASK_API = query.get("tasksApi") || "/api/tasks";
     const WINDOW_API = query.get("windowsApi") || "/api/windows";
+    /*
+     * AI 核查说明 —— 全站唯一调用大模型的接口。
+     * 前端只传「涉及哪几个序号」，作业清单由后端查库组装后转给 AgentArts，
+     * 这样前端不必知道表结构，也保证模型拿到的输入与库里一致。
+     */
+    const AI_EXPLAIN_API = query.get("explainApi") || "/api/agent/explain";
+    const CHAT_API = query.get("chatApi") || "/api/agent/chat";
     const STORAGE_KEY = "skylight-conflict-decisions-v1";
 
     /* 六类冲突的显示主题；真实判定由后端完成，这里只决定颜色和视觉样式。 */
@@ -1974,6 +2548,18 @@
       pending: "待确认",
       handled: "已处理",
       ignored: "已忽略"
+    };
+
+    /*
+     * 条文归因来源 —— AI 说明里最有信息量的一行。
+     * model：模型提案并通过白名单 + 类型两道校验
+     * mixed：部分通过，其余回退规则表
+     * rules：整条回退规则表（模型没给出可用提案，或运行时未启用模型）
+     */
+    const CLAUSE_SOURCE_LABELS = {
+      model: "条文归因：模型（已校验）",
+      mixed: "条文归因：模型 + 规则表",
+      rules: "条文归因：规则表"
     };
 
     /* =========================================================
@@ -2092,6 +2678,10 @@
       pendingOnly: false,
       confirmFilter: "all",
       focusConflictKey: "",
+      chatMessages: [],
+      chatBusy: false,
+      chatLastQuery: "",
+      chatSessionId: "",
       loading: true,
       dataSource: "loading",
       taskSource: "demo",
@@ -2144,6 +2734,15 @@
       decisionPending: document.querySelector("#decisionPending"),
       exportButton: document.querySelector("#exportButton"),
       resetButton: document.querySelector("#resetButton"),
+      chatExamples: document.querySelector("#chatExamples"),
+      chatWindowSelect: document.querySelector("#chatWindowSelect"),
+      chatManualButton: document.querySelector("#chatManualButton"),
+      chatResetButton: document.querySelector("#chatResetButton"),
+      chatRoomStatus: document.querySelector("#chatRoomStatus"),
+      chatStream: document.querySelector("#chatStream"),
+      chatForm: document.querySelector("#chatForm"),
+      chatInput: document.querySelector("#chatInput"),
+      chatSendButton: document.querySelector("#chatSendButton"),
       toast: document.querySelector("#toast")
     };
 
@@ -2253,6 +2852,7 @@
     /* 统一天窗接口字段，供多天窗甘特计算全局时间范围和 15 分钟截止线。 */
     function normalizeWindow(raw, index) {
       return {
+        apiId: raw?.apiId ?? raw?.windowId ?? raw?.id ?? index + 1,
         id: String(raw?.id ?? raw?.windowId ?? `W-${index + 1}`),
         date: String(raw?.date || raw?.planDate || "2026-09-23"),
         line: String(raw?.line || raw?.lineName || "未命名线路"),
@@ -2751,14 +3351,658 @@
       const statusTag = createElement("span", "status-tag", STATUS_LABELS[status]);
       statusTag.dataset.status = status;
       const footerActions = createElement("div", "card-footer-actions");
-      footerActions.append(
-        statusTag,
-        createElement("span", "card-jump", "去确认 →")
+
+      /* AI 核查说明：按钮自己吞掉点击事件 —— 卡片整体是「去确认台」的跳转热区，
+         不 stopPropagation 会连带跳页。
+         「配合缺失」这类冲突来自配合单、不挂具体作业序号，定位不到天窗，
+         按钮直接禁用并说明原因，不让人点了才看到报错。 */
+      const hasSerials = /\d/.test(conflict.involved);
+      const aiTrigger = createElement(
+        "button",
+        "ai-trigger",
+        hasSerials ? "AI 核查说明" : "AI 核查说明（无关联作业）"
       );
+      aiTrigger.type = "button";
+      aiTrigger.disabled = !hasSerials;
+      aiTrigger.title = hasSerials
+        ? "调用 AgentArts 智能体，生成带条文依据的核查说明"
+        : "这条冲突来自配合单，未关联具体作业序号，无法定位到天窗";
+      const aiPanel = createElement("div", "ai-panel");
+      aiPanel.hidden = true;
+      if (hasSerials) {
+        aiTrigger.addEventListener("click", event => {
+          event.stopPropagation();
+          requestExplain(conflict, aiPanel, aiTrigger);
+        });
+      }
+
+      footerActions.append(aiTrigger, statusTag,
+        createElement("span", "card-jump", "去确认 →"));
       footer.append(metaCluster, footerActions);
 
-      card.append(topline, description, suggestion, footer);
+      card.append(topline, description, suggestion, footer, aiPanel);
       return card;
+    }
+
+    /* =========================================================
+       AI 核查说明
+       这一块是产品里唯一会调用大模型的地方，边界写死在代码里：
+       模型只负责「怎么说」（措辞）和「依哪条」（归因提案），
+       判定结果与最终条文号都在后端确定性一侧，模型改不动。
+       ========================================================= */
+    async function requestExplain(conflict, panel, trigger) {
+      if (panel.dataset.state === "loading") return;
+
+      panel.hidden = false;
+      panel.dataset.state = "loading";
+      panel.replaceChildren(
+        createElement(
+          "p",
+          "ai-loading",
+          "正在调用智能体…首次调用需要唤醒运行时，可能要 10~30 秒。"
+        )
+      );
+      trigger.disabled = true;
+      trigger.textContent = "生成中…";
+
+      try {
+        const response = await fetch(AI_EXPLAIN_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            involved: conflict.involved,
+            type: conflict.type
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        renderExplain(panel, await response.json());
+      } catch (error) {
+        panel.dataset.state = "error";
+        panel.replaceChildren(
+          createElement(
+            "p",
+            "ai-error",
+            `智能体调用失败：${error.message}。判定结论不受影响，仍以上方的规则结果为准。`
+          )
+        );
+      } finally {
+        trigger.disabled = false;
+        trigger.textContent = "AI 核查说明";
+      }
+    }
+
+    function renderExplain(panel, data) {
+      if (!data || data.status !== "ok") {
+        panel.dataset.state = "error";
+        panel.replaceChildren(
+          createElement(
+            "p",
+            "ai-error",
+            `智能体未返回结果：${data?.note || data?.text || "原因未知"}`
+          )
+        );
+        return;
+      }
+
+      panel.dataset.state = "ok";
+
+      const head = createElement("div", "ai-head");
+      const badge = createElement("span", "ai-badge", "AI 生成");
+      badge.dataset.source = data.source === "cloud" ? "cloud" : "local";
+      head.append(badge);
+      head.append(
+        createElement(
+          "span",
+          "ai-meta",
+          `${data.source === "cloud" ? "AgentArts 云端" : "本地降级"} · ${
+            data.taskCount ?? "?"
+          } 条作业 · ${data.elapsedMs ?? "?"} ms`
+        )
+      );
+      const clauseSource = CLAUSE_SOURCE_LABELS[data.clauseSource];
+      if (clauseSource) {
+        head.append(createElement("span", "ai-meta", clauseSource));
+      }
+
+      const body = createElement("div", "ai-text");
+      body.textContent = data.text || "";
+
+      /*
+       * 这句话必须跟 clauseSource 对得上 —— 面板上写着「条文归因：模型」，
+       * 底部却写「模型只负责措辞」，就是自相矛盾。评审会盯这一行。
+       */
+      const guardNote =
+        data.clauseSource === "rules"
+          ? "判定结果与条文号均来自确定性内核，模型只负责措辞。"
+          : "判定结果来自确定性内核；条文由模型提案，须通过白名单与冲突类型两道校验，不通过即回退规则表。";
+      const foot = createElement(
+        "p",
+        "ai-foot",
+        data.clauseRefs?.length
+          ? `引用条文：${data.clauseRefs.join("、")}。${guardNote}`
+          : guardNote
+      );
+
+      panel.replaceChildren(head, body, foot);
+      if (data.note) {
+        panel.append(createElement("p", "ai-note", data.note));
+      }
+    }
+
+    /* =========================================================
+       AgentArts 对话入口
+       前端只发送自然语言，不解析日期、不查库、不计算冲突。
+       后端负责完成两轮工具调用，再把最终结构化结果返回给页面。
+       ========================================================= */
+    function chatWindowLabel(window) {
+      return `${window.date} ${window.start}—${window.end} · ${window.station}`;
+    }
+
+    function renderChatManualOptions() {
+      const windows = state.windows.length
+        ? state.windows
+        : SAMPLE_WINDOWS.map(normalizeWindow);
+      elements.chatWindowSelect.replaceChildren();
+
+      for (const window of windows) {
+        const option = document.createElement("option");
+        option.value = String(window.apiId ?? window.id);
+        option.textContent = chatWindowLabel(window);
+        elements.chatWindowSelect.append(option);
+      }
+
+      if (windows.length === 0) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "暂无可选天窗";
+        option.disabled = true;
+        elements.chatWindowSelect.append(option);
+      }
+    }
+
+    function addChatMessage(message) {
+      state.chatMessages.push(message);
+      renderChat();
+    }
+
+    function renderChat() {
+      elements.chatStream.replaceChildren();
+      renderChatManualOptions();
+
+      if (state.chatMessages.length === 0) {
+        const welcome = createElement("div", "chat-turn");
+        welcome.dataset.role = "assistant";
+        welcome.append(
+          createElement("span", "chat-speaker", "智能体"),
+          createElement(
+            "div",
+            "chat-bubble",
+            "请用一句话说明要核查哪一天、哪个时段的天窗。我会定位计划、运行编制预审，并返回两套可选方案。"
+          )
+        );
+        elements.chatStream.append(welcome);
+      }
+
+      for (const message of state.chatMessages) {
+        elements.chatStream.append(createChatTurn(message));
+      }
+
+      if (state.chatBusy) {
+        const loading = createElement("div", "chat-turn");
+        loading.dataset.role = "assistant";
+        loading.append(
+          createElement("span", "chat-speaker", "智能体"),
+          createElement(
+            "div",
+            "chat-bubble",
+            "正在检索天窗并运行编制预审，首次唤醒可能需要 10~30 秒。"
+          )
+        );
+        elements.chatStream.append(loading);
+      }
+
+      elements.chatSendButton.disabled = state.chatBusy;
+      elements.chatInput.disabled = state.chatBusy;
+      elements.chatManualButton.disabled = state.chatBusy;
+      elements.chatExamples
+        .querySelectorAll("button")
+        .forEach(button => {
+          button.disabled = state.chatBusy;
+        });
+      elements.chatRoomStatus.textContent = state.chatBusy
+        ? "正在核查"
+        : state.chatMessages.length
+          ? "会话进行中"
+          : "等待提问";
+
+      window.requestAnimationFrame(() => {
+        elements.chatStream.scrollTop = elements.chatStream.scrollHeight;
+      });
+    }
+
+    function createChatTurn(message) {
+      const turn = createElement("div", "chat-turn");
+      turn.dataset.role = message.role;
+      turn.append(
+        createElement(
+          "span",
+          "chat-speaker",
+          message.role === "user" ? "你" : "智能体"
+        )
+      );
+
+      if (message.role === "user") {
+        turn.append(createElement("div", "chat-bubble", message.text));
+        return turn;
+      }
+
+      const bubble = createElement("div", "chat-bubble");
+      if (message.kind === "result") {
+        bubble.append(createChatResult(message.data));
+      } else if (message.kind === "choice") {
+        bubble.append(
+          createElement("p", "", message.text || "请选择要核查的天窗。")
+        );
+        const candidates = createElement("div", "chat-candidates");
+        for (const candidate of message.candidates || []) {
+          const button = createElement("button", "chat-candidate");
+          button.type = "button";
+          button.append(
+            createElement("span", "", candidate.label || String(candidate.windowId)),
+            createElement("span", "", "选择")
+          );
+          button.addEventListener("click", () => {
+            sendChatMessage(message.query, {
+              windowId: candidate.windowId,
+              displayText: candidate.label || `选择 ${candidate.windowId}`
+            });
+          });
+          candidates.append(button);
+        }
+        bubble.append(candidates);
+      } else if (message.kind === "error") {
+        bubble.append(
+          createElement(
+            "p",
+            "ai-error",
+            message.text || "智能体暂不可用，请稍后重试。"
+          )
+        );
+        const actions = createElement("div", "chat-message-actions");
+        const manual = createElement("button", "button button-small", "手动选择天窗");
+        manual.type = "button";
+        manual.addEventListener("click", () => {
+          elements.chatWindowSelect.focus();
+        });
+        const list = createElement("button", "button button-small", "查看冲突清单");
+        list.type = "button";
+        list.addEventListener("click", () => {
+          window.location.hash = "list";
+        });
+        actions.append(manual, list);
+        bubble.append(actions);
+      } else if (message.kind === "status") {
+        bubble.append(
+          createElement("p", "chat-loading", message.text || "正在检索天窗…")
+        );
+      } else {
+        bubble.append(createElement("p", "", message.text || ""));
+      }
+
+      turn.append(bubble);
+      return turn;
+    }
+
+    function createChatResult(data) {
+      const result = data.result || data;
+      const plans = Array.isArray(result.plans)
+        ? result.plans
+        : Array.isArray(data.plans)
+          ? data.plans
+          : [];
+      const checks = Array.isArray(result.checks)
+        ? result.checks
+        : Array.isArray(data.checks)
+          ? data.checks
+          : [];
+      const verdict = result.verdict || data.verdict || {};
+      const container = createElement("div", "chat-result");
+      const head = createElement("div", "chat-result-head");
+      const title = createElement(
+        "h3",
+        "chat-result-title",
+        data.echo || result.echo || "天窗编制预审结果"
+      );
+      const isCloud = data.source === "cloud";
+      const badge = createElement(
+        "span",
+        "ai-badge",
+        isCloud ? "AI 生成" : "演示结果"
+      );
+      badge.dataset.source = isCloud ? "cloud" : "local";
+      head.append(title, badge);
+      container.append(head);
+
+      if (data.reply || result.reply) {
+        container.append(
+          createElement("p", "chat-plan-copy", data.reply || result.reply)
+        );
+      }
+
+      if (plans.length) {
+        const grid = createElement("div", "chat-plan-grid");
+        for (const [index, plan] of plans.entries()) {
+          const check = checks.find(item => item.planId === plan.planId) || {};
+          const recommended =
+            verdict.recommended === plan.planId ||
+            String(verdict.recommended || "").toUpperCase() ===
+              String(plan.planId || "").toUpperCase();
+          const card = createElement(
+            "article",
+            `chat-plan${recommended ? " is-recommended" : ""}`
+          );
+          card.style.setProperty(
+            "--plan-color",
+            index === 0 ? "var(--success)" : "var(--warning)"
+          );
+
+          const planHead = createElement("div", "chat-plan-head");
+          planHead.append(
+            createElement("h4", "chat-plan-name", plan.name || `方案 ${plan.planId}`),
+            createElement("span", "chat-plan-id", String(plan.planId || "?"))
+          );
+
+          const numbers = createElement("div", "chat-plan-numbers");
+          const conflictNumber = createElement("div", "chat-plan-number", "冲突数");
+          conflictNumber.append(
+            createElement("strong", "", String(check.conflictCount ?? "—"))
+          );
+          const severeNumber = createElement("div", "chat-plan-number", "严重");
+          severeNumber.append(
+            createElement("strong", "", String(check.severe ?? "—"))
+          );
+          numbers.append(conflictNumber, severeNumber);
+
+          const cost = plan.cost || {};
+          const copyParts = [
+            cost.affectedTeam ? `影响单位：${cost.affectedTeam}` : "",
+            cost.movedCount != null ? `调整作业：${cost.movedCount} 条` : "",
+            cost.workloadRisk || "",
+            cost.safetyGain || ""
+          ].filter(Boolean);
+          card.append(
+            planHead,
+            numbers,
+            createElement("p", "chat-plan-copy", copyParts.join("；"))
+          );
+          grid.append(card);
+        }
+        container.append(grid);
+      }
+
+      if (verdict.reason || verdict.fallback) {
+        const verdictBox = createElement("div", "chat-verdict");
+        verdictBox.append(
+          createElement(
+            "p",
+            "",
+            verdict.reason || "请结合两套方案的人工代价进行选择。"
+          )
+        );
+        if (verdict.fallback) {
+          verdictBox.append(
+            createElement("p", "", `退路：${verdict.fallback}`)
+          );
+        }
+        container.append(verdictBox);
+      }
+
+      if (data.note) {
+        container.append(createElement("p", "ai-note", data.note));
+      }
+
+      const actions = createElement("div", "chat-message-actions");
+      const list = createElement("button", "button button-small", "查看冲突清单");
+      list.type = "button";
+      list.addEventListener("click", () => {
+        window.location.hash = "list";
+      });
+      const confirm = createElement("button", "button button-small", "前往人工确认");
+      confirm.type = "button";
+      confirm.addEventListener("click", () => {
+        window.location.hash = "confirm";
+      });
+      actions.append(list, confirm);
+
+      const meta = createElement(
+        "p",
+        "chat-plan-copy",
+        data.sessionId
+          ? `会话 ${data.sessionId} · 判定与数字来自结构化结果`
+          : "判定与数字来自结构化结果，模型只负责说明"
+      );
+      container.append(actions, meta);
+      return container;
+    }
+
+    function buildMockChatResponse(text, options = {}) {
+      const compact = String(text).replace(/\s+/g, "");
+      if (/天气|闲聊|你好/.test(compact)) {
+        return {
+          status: "not_found",
+          reply: "这个问题不在天窗核查范围内。可以说“核查 9 月 23 日那个天窗”。"
+        };
+      }
+
+      const hasSpecificTime = /(07[:：]30|7[:：]30|10[:：]40|11[:：]05)/.test(
+        compact
+      );
+      if (
+        options.windowId == null &&
+        /9月23|09[-/月]23/.test(compact) &&
+        !hasSpecificTime
+      ) {
+        return {
+          status: "need_choice",
+          reply: "9 月 23 日有多个天窗，请选择一个。",
+          candidates: [
+            {
+              windowId: "W-20260923-0730-0920",
+              label: "2026-09-23 07:30—09:20 · 12 条作业"
+            },
+            {
+              windowId: "W-20260923-1105-1335",
+              label: "2026-09-23 11:05—13:35 · 3 条作业"
+            }
+          ]
+        };
+      }
+
+      const total = state.conflicts.length;
+      const severe = state.conflicts.filter(
+        conflict => conflict.severity.level === "high"
+      ).length;
+      return {
+        status: "ok",
+        sessionId: `S-demo-${Date.now().toString(36)}`,
+        source: "mock",
+        note: "当前为内置演示响应。接入 /api/agent/chat 后，将显示 AgentArts 的真实运行结果。",
+        echo: "2026-09-23 07:30—09:20 · 萍乡新场站内上行",
+        reply: "已定位天窗并完成编制预审。方案 A 将检查作业顺延，方案 B 保留全部作业但需要分区防护。",
+        command: {
+          windowId: options.windowId ?? "W-20260923-0730-0920",
+          taskMode: "PRE_REVIEW"
+        },
+        result: {
+          plans: [
+            {
+              planId: "A",
+              name: "检查工区顺延",
+              cost: {
+                affectedTeam: "萍乡检查工区",
+                movedCount: 6,
+                workloadRisk: "6 条检查作业需另排天窗，可能延后 1 天",
+                safetyGain: "跨工区单元重叠消除"
+              }
+            },
+            {
+              planId: "B",
+              name: "保留全部 · 分区分界",
+              cost: {
+                affectedTeam: "萍乡新场线路工区、萍乡检查工区",
+                movedCount: 0,
+                workloadRisk: "需要逐条划清作业边界并分别设置防护",
+                safetyGain: "计划不延期"
+              }
+            }
+          ],
+          checks: [
+            {
+              planId: "A",
+              conflictCount: 0,
+              severe: 0,
+              normal: 0
+            },
+            {
+              planId: "B",
+              conflictCount: total,
+              severe,
+              normal: total - severe
+            }
+          ],
+          verdict: {
+            recommended: "A",
+            recommendedName: "检查工区顺延",
+            reason: "方案 A 将严重冲突降为零，安全优先。",
+            fallback: "若检查计划不能延期，采用方案 B，并按现场主体负责人要求划分边界和防护。",
+            requiresHumanChoice: true
+          }
+        }
+      };
+    }
+
+    function chatUsesMock() {
+      return (
+        query.get("chatApi") === "mock" ||
+        query.get("chatMock") === "1" ||
+        window.location.protocol === "file:"
+      );
+    }
+
+    async function requestChatResponse(text, windowId) {
+      if (chatUsesMock()) {
+        return buildMockChatResponse(text, { windowId });
+      }
+
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 65000);
+      try {
+        const body = { text };
+        if (windowId != null) body.windowId = windowId;
+        const response = await fetch(CHAT_API, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("application/json")
+          ? await response.json()
+          : { status: "error", reply: await response.text() };
+        if (data?.status === "backend_unavailable") {
+          throw new Error("后端未连接");
+        }
+        if (!response.ok) {
+          throw new Error(data?.reply || `HTTP ${response.status}`);
+        }
+        return data;
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+
+    async function sendChatMessage(text, options = {}) {
+      const cleaned = String(text || "").trim();
+      if (!cleaned || state.chatBusy) return;
+
+      state.chatLastQuery = cleaned;
+      state.chatMessages.push({
+        role: "user",
+        kind: "text",
+        text: options.displayText || cleaned
+      });
+      state.chatBusy = true;
+      renderChat();
+
+      try {
+        const data = await requestChatResponse(cleaned, options.windowId);
+        if (data?.sessionId) state.chatSessionId = data.sessionId;
+
+        if (data?.status === "ok") {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "result",
+            data
+          });
+        } else if (data?.status === "need_choice") {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "choice",
+            text: data.reply || "请指定天窗。",
+            candidates: data.candidates || [],
+            query: cleaned
+          });
+        } else if (data?.status === "tool_call") {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "status",
+            text: "正在检索天窗，等待后端工具结果…"
+          });
+        } else {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "error",
+            text:
+              data?.reply ||
+              data?.note ||
+              "智能体暂不可用，请手动选择天窗后继续。"
+          });
+        }
+      } catch (error) {
+        const fallback = buildMockChatResponse(cleaned, options);
+        fallback.source = "mock";
+        fallback.note =
+          error?.name === "AbortError"
+            ? "AgentArts 接口响应超时，当前展示内置演示结果。可通过手动选择天窗继续演示。"
+            : `AgentArts 接口暂未连接，当前展示内置演示结果。接口原因：${error?.message || "不可用"}。`;
+        if (fallback.status === "need_choice") {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "choice",
+            text: fallback.note,
+            candidates: fallback.candidates || [],
+            query: cleaned
+          });
+        } else if (fallback.status === "ok") {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "result",
+            data: fallback
+          });
+        } else {
+          state.chatMessages.push({
+            role: "assistant",
+            kind: "error",
+            text: fallback.reply || fallback.note
+          });
+        }
+      } finally {
+        state.chatBusy = false;
+        renderChat();
+      }
     }
 
     /* =========================================================
@@ -3278,20 +4522,21 @@
        ========================================================= */
     function renderAll() {
       renderSource();
+      renderChat();
       renderList();
       renderGantt();
       renderConfirm();
       renderRuleCatalog();
     }
 
-    /* 只接受 list、gantt、confirm 三个合法路由，其他值回退到列表页。 */
+    /* 只接受 chat、list、gantt、confirm 四个合法路由，其他值回退到对话页。 */
     function currentRoute() {
-      const requested = String(window.location.hash || "#list")
+      const requested = String(window.location.hash || "#chat")
         .replace(/^#\/?/, "")
         .trim();
-      return ["list", "gantt", "confirm"].includes(requested)
+      return ["chat", "list", "gantt", "confirm"].includes(requested)
         ? requested
-        : "list";
+        : "chat";
     }
 
     /* 切换页面可见性，同时更新导航选中状态和 aria-current。 */
@@ -3320,6 +4565,9 @@
       if (state.route === "confirm" && state.focusConflictKey) {
         focusConfirmConflict(state.focusConflictKey);
       }
+      if (state.route === "chat") {
+        window.requestAnimationFrame(() => elements.chatInput.focus());
+      }
     }
 
     /* 显示短暂反馈；新的提示会覆盖上一条并重新计时。 */
@@ -3344,6 +4592,41 @@
     /* 导出按钮只导出当前页面已经加载并完成状态合并的冲突快照。 */
     elements.exportButton.addEventListener("click", exportDecisions);
     elements.resetButton.addEventListener("click", resetDecisions);
+
+    /* 对话页：示例问题、表单提交、候选天窗和手动兜底共用同一个发送函数。 */
+    elements.chatExamples.addEventListener("click", event => {
+      const button = event.target.closest("[data-chat-example]");
+      if (!button) return;
+      elements.chatInput.value = button.dataset.chatExample;
+      sendChatMessage(button.dataset.chatExample);
+    });
+
+    elements.chatForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = elements.chatInput.value.trim();
+      if (!text) return;
+      elements.chatInput.value = "";
+      sendChatMessage(text);
+    });
+
+    elements.chatManualButton.addEventListener("click", () => {
+      const value = elements.chatWindowSelect.value;
+      if (!value) return;
+      const windowId = /^\d+$/.test(value) ? Number(value) : value;
+      const option = elements.chatWindowSelect.selectedOptions[0];
+      sendChatMessage(state.chatLastQuery || "核查所选天窗", {
+        windowId,
+        displayText: `选择 ${option?.textContent || value}`
+      });
+    });
+
+    elements.chatResetButton.addEventListener("click", () => {
+      state.chatMessages = [];
+      state.chatLastQuery = "";
+      state.chatSessionId = "";
+      renderChat();
+      elements.chatInput.focus();
+    });
 
     /* 冲突类型筛选使用事件委托，后续增加规则类型时不需要重新绑定按钮。 */
     elements.ruleFilters.addEventListener("click", event => {
